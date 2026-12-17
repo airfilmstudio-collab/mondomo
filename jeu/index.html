@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f1b2d">
+<title>Mondomo</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+</head>
+<body>
+<div id="app">
+
+  <!-- Accueil -->
+  <section id="home" class="screen active">
+    <div class="home-top">
+      <div class="logo" aria-label="Mondomo">
+        <span class="lt">M</span><span class="lt">O</span><span class="lt">N</span><span class="lt accent">D</span><span class="lt">O</span><span class="lt">M</span><span class="lt">O</span>
+      </div>
+      <p class="slogan" data-t="slogan"></p>
+    </div>
+    <div class="home-menu">
+      <button class="big" data-mode="solo"><span class="ic">◉</span><span><b data-t="solo"></b><small data-t="soloSub"></small></span></button>
+      <button class="big" data-mode="family"><span class="ic">◎</span><span><b data-t="family"></b><small data-t="familySub"></small></span></button>
+      <button class="big" data-mode="blitz"><span class="ic">◷</span><span><b data-t="blitz"></b><small data-t="blitzSub"></small></span></button>
+      <button class="big salon" id="btn-salon"><span class="ic">▭</span><span><b data-t="salon"></b><small data-t="salonSub"></small></span></button>
+      <button class="big daily" data-mode="daily"><span class="ic">★</span><span><b data-t="daily"></b><small data-t="dailySub"></small></span></button>
+      <button class="big resume hidden" id="btn-resume"><span class="ic">↺</span><span><b data-t="resume"></b><small id="resume-info"></small></span></button>
+    </div>
+    <div class="home-links">
+      <button class="link" id="btn-rules" data-t="rules"></button>
+      <button class="link" id="btn-settings" data-t="settings"></button>
+      <button class="link" id="btn-about" data-t="about"></button>
+    </div>
+    <p class="build-tag" id="build-tag"></p>
+  </section>
+
+  <!-- Préparation -->
+  <section id="setup" class="screen">
+    <header class="bar"><button class="icon" id="setup-back" aria-label="Retour">‹</button><h2 id="setup-title"></h2><span></span></header>
+    <div class="setup-body">
+      <label class="field"><span data-t="dictLang"></span>
+        <select id="dict-lang">
+          <option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="sv">Svenska</option><option value="da">Dansk</option>
+        </select>
+      </label>
+      <div id="players-block">
+        <h3 data-t="players"></h3>
+        <div id="players"></div>
+        <button class="ghost" id="add-player" data-t="addPlayer"></button>
+      </div>
+      <label class="field hidden" id="time-field"><span data-t="time"></span>
+        <select id="blitz-time"><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option></select>
+      </label>
+      <button class="primary wide" id="start-game" data-t="start"></button>
+    </div>
+  </section>
+
+  <!-- Partie -->
+  <section id="game" class="screen">
+    <header class="bar game-bar">
+      <button class="icon" id="btn-menu" aria-label="Menu">☰</button>
+      <div id="scores"></div>
+      <div class="bag"><span data-t="bag"></span> <b id="bag-count"></b></div>
+    </header>
+    <div id="status"></div>
+    <div class="board-wrap"><div id="board"></div></div>
+    <button id="last-move" type="button"><span id="last-text"></span><span id="last-def"></span></button>
+    <div id="rack"></div>
+    <div class="actions">
+      <button id="act-recall" data-t="recall"></button>
+      <button id="act-shuffle" data-t="shuffle"></button>
+      <button id="act-exchange" data-t="exchange"></button>
+      <button id="act-pass" data-t="pass"></button>
+      <button id="act-play" class="primary"></button>
+    </div>
+  </section>
+
+  <!-- Fenêtres -->
+  <div id="overlay" class="overlay hidden"><div class="sheet" id="sheet"></div></div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="js/i18n.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/defs.js"></script>
+<script src="js/salon.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1b2d">
+<title>Mondomo · Salon</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="icon-192.png">
+<style>
+  html, body { overflow: hidden; -webkit-user-select: none; user-select: none; }
+  #tv { position: fixed; inset: 0; display: grid; grid-template-columns: auto 1fr; gap: 3vmin; padding: 3vmin; }
+  #tv-board { height: 94vmin; width: 94vmin; display: grid; gap: .35vmin; background: var(--board); padding: .8vmin; border-radius: 1.6vmin; }
+  #tv-board .cell { font-size: 1.5vmin; border-radius: .6vmin; }
+  #tv-board .cell.b-star { font-size: 3vmin; }
+  #tv-board .tile { font-size: 4.4vmin; border-radius: .6vmin; inset: .1vmin; }
+  #tv-board .tile.last { box-shadow: 0 0 0 .45vmin var(--D), 0 .3vmin 0 var(--tile-edge); animation: pop .6s ease-out; }
+  @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+  #tv-side { display: flex; flex-direction: column; gap: 2.4vmin; min-width: 0; }
+  .tv-logo { font-weight: 900; font-size: 5vmin; letter-spacing: .08em; }
+  .tv-logo span { color: var(--accent); }
+  .tv-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1.6vmin; padding: 2.2vmin 2.6vmin; }
+  .tv-panel h2 { margin: 0 0 1.2vmin; font-size: 2.6vmin; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+  .tv-code { font-size: 13vmin; font-weight: 900; letter-spacing: .18em; color: var(--accent); line-height: 1; }
+  .tv-big { font-size: 3.4vmin; line-height: 1.35; }
+  .tv-small { font-size: 2.3vmin; color: var(--muted); line-height: 1.4; }
+  .tv-scores { display: grid; gap: 1vmin; }
+  .tv-score { display: flex; justify-content: space-between; align-items: center; font-size: 3.6vmin; padding: 1vmin 1.6vmin; border-radius: 1.2vmin; background: var(--panel2); }
+  .tv-score.cur { background: var(--accent); color: #062b27; font-weight: 800; }
+  .tv-score b { font-size: 1.15em; }
+  #tv-qr { background: #fff; padding: 1.2vmin; border-radius: 1.2vmin; width: 24vmin; height: 24vmin; }
+  #tv-qr svg, #tv-qr img { width: 100%; height: 100%; display: block; }
+  .tv-row { display: flex; gap: 3vmin; align-items: center; }
+  .tv-word { font-size: 4.6vmin; font-weight: 800; color: var(--D); }
+  .tv-def { font-size: 2.9vmin; line-height: 1.4; margin-top: .8vmin; max-height: 26vmin; overflow: hidden; }
+  .tv-def i { color: var(--muted); }
+  .hidden { display: none !important; }
+  #tv-msg { position: fixed; left: 50%; bottom: 4vmin; transform: translateX(-50%); background: var(--panel2); padding: 1.4vmin 3vmin; border-radius: 99px; font-size: 2.6vmin; }
+</style>
+</head>
+<body>
+<div id="tv">
+  <div id="tv-board"></div>
+  <div id="tv-side">
+    <div class="tv-logo">MON<span>D</span>OMO <small class="tv-small" id="tv-sub"></small></div>
+    <div class="tv-panel" id="tv-lobby">
+      <h2 id="tv-join"></h2>
+      <div class="tv-row">
+        <div class="tv-code" id="tv-code">····</div>
+        <div><div id="tv-qr"></div><div class="tv-small" id="tv-scan"></div></div>
+      </div>
+      <p class="tv-small" id="tv-wait"></p>
+    </div>
+    <div class="tv-panel" id="tv-players-p"><h2 id="tv-players-h"></h2><div class="tv-scores" id="tv-scores"></div></div>
+    <div class="tv-panel hidden" id="tv-turn-p"><div class="tv-big" id="tv-turn"></div><div class="tv-small" id="tv-bag"></div></div>
+    <div class="tv-panel hidden" id="tv-last-p"><h2 id="tv-last-h"></h2><div class="tv-word" id="tv-word"></div><div class="tv-def" id="tv-def"></div></div>
+  </div>
+</div>
+<div id="tv-msg" class="hidden"></div>
+<script src="js/i18n.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/defs.js"></script>
+<script src="js/salon.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="js/tv.js"></script>
+</body>
+</html>
