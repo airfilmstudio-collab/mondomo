@@ -7,10 +7,10 @@
   var T = I18N[ui];
   var $ = function (s) { return document.querySelector(s); };
   var el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-  var me = SA.devId(), code = null, room = null, g = null, gv = 0, cells = [], aiBusy = false, defKey = '';
+  var me = SA.devId(), code = null, room = null, g = null, gv = 0, cells = [], aiBusy = false, defKey = '', restartTimer = null;
 
   $('#tv-join').textContent = T.tvJoin; $('#tv-scan').textContent = T.tvScan; $('#tv-wait').textContent = T.tvWaitStart;
-  $('#tv-players-h').textContent = T.tvPlayers; $('#tv-last-h').textContent = T.tvLast; $('#tv-sub').textContent = T.salon;
+  $('#tv-players-h').textContent = T.tvPlayers; $('#tv-last-h').textContent = T.tvLast; $('#tv-sub').textContent = '';
 
   function msg(t, ms) { var m = $('#tv-msg'); m.textContent = t; m.classList.remove('hidden'); clearTimeout(msg.t); msg.t = setTimeout(function () { m.classList.add('hidden'); }, ms || 4000); }
   function buildBoard() {
@@ -111,7 +111,7 @@
       if (g.over) {
         var rk = g.ranking();
         $('#tv-turn').textContent = T.tvOver + ' — ' + T.winner + ' : ' + rk[0].name;
-        $('#tv-bag').textContent = '';
+        $('#tv-bag').textContent = T.tvNew + ' : 1 min 30';
       } else {
         $('#tv-turn').textContent = T.tvTurn.replace('{n}', g.players[g.current].name);
         $('#tv-bag').textContent = T.tvBag + ' : ' + g.bag.length;
@@ -119,6 +119,12 @@
       if (r.state.last) msg(r.state.last);
       showDef();
       aiMove();
+      if (g.over && room.host === me && !restartTimer) {
+        // fin de partie : le salon est effacé, puis un nouveau salon s'ouvre
+        restartTimer = setTimeout(function () {
+          SA.remove(code).then(function () { location.href = location.pathname; }, function () { location.href = location.pathname; });
+        }, 90000);
+      }
     });
   }
   function drawQR(text) {

@@ -448,6 +448,7 @@
     if (g.over) st.textContent = T.over;
     else if (cur.type === 'ai') st.textContent = T.thinking;
     else if (S.meta.mode === 'daily') st.textContent = T.yourTurn + ' · ' + (DAILY_TURNS - g.turn) + ' ' + T.dailyLeft;
+    else if (S.salon && !mineNow()) st.textContent = T.turnOf + ' ' + cur.name;
     else st.textContent = humans() > 1 ? T.turnOf + ' ' + cur.name : T.yourTurn;
     $('#bag-count').textContent = g.bag.length;
     $('#last-text').textContent = S.lastAction || '';
