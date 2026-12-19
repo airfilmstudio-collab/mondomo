@@ -140,3 +140,17 @@ button.wide { width: 100%; padding: 16px; font-size: 1.1em; }
 .refs { font-size: .85em; opacity: .85; margin-top: 6px; }
 .refs a { text-decoration: underline; }
 .toggle button:not(.primary) { background: #2b3b57; color: #e8eef7; border: 1px solid #3d5070; }
+/* conseil : meilleur coup possible, lettres qui clignotent quelques secondes */
+.ghost { position: absolute; inset: 1px; border-radius: 5px; display: grid; place-items: center; z-index: 4; pointer-events: none;
+  background: rgba(244, 196, 48, .92); color: #2a1d00; font-weight: 900; font-size: clamp(12px, 4.2vmin, 26px);
+  box-shadow: 0 0 0 2px #fff6, 0 0 14px rgba(244,196,48,.9); animation: ghostBlink .55s ease-in-out infinite alternate; }
+.ghost.blank { color: #6b4b00; font-style: italic; }
+@keyframes ghostBlink { from { opacity: 1; transform: scale(1); } to { opacity: .25; transform: scale(.9); } }
+.coach { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 950; max-width: 92vw;
+  background: #f4c430; color: #2a1d00; font-weight: 700; padding: 10px 16px; border-radius: 14px; box-shadow: 0 6px 24px #0008; text-align: center; }
+.bag { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.bag.low b { color: #ff9f43; }
+.rem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.rem { background: var(--panel2); border-radius: 10px; padding: 8px 4px; text-align: center; }
+.rem b { display: block; font-size: 1.4em; color: var(--tile-ink, #fff); }
+.rem span { color: var(--muted); font-size: .9em; }

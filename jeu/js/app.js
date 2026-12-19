@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var E = window.MondomoEngine, I18N = window.MONDOMO_I18N;
-  var VERSION = '1.2.0 (test)';
+  var VERSION = '1.2.1 (test)';
   var D = window.MondomoDefs;
   var PREMIUM = true; // version de test : tous les niveaux ouverts
   var SAVE_KEY = 'mondomo.save', SET_KEY = 'mondomo.settings', DAILY_KEY = 'mondomo.daily.';
@@ -11,7 +11,7 @@
   var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 
   /* ---------- Réglages ---------- */
-  var settings = { ui: null, big: false, aiDefs: true, rare: 'accept', dictLang: 'fr' };
+  var settings = { ui: null, big: false, aiDefs: true, rare: 'accept', dictLang: 'fr', coach: true };
   try { Object.assign(settings, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch (e) {}
   if (!settings.ui) {
     var nav = (navigator.language || 'fr').slice(0, 2);
@@ -214,7 +214,7 @@
     render();
     startClock();
     if (cur.type === 'ai' && !S.salon) {
-      S.aiTimer = setTimeout(function () { aiPlay(g, cur); }, 650);
+      S.aiTimer = setTimeout(function () { aiPlay(g, cur); }, Math.max(650, (S.coachUntil || 0) - Date.now()));
     }
   }
   // l'ordinateur vérifie, si Internet est là, que ses mots ont une définition
@@ -458,6 +458,7 @@
     else if (S.salon && !mineNow()) st.textContent = T.turnOf + ' ' + cur.name;
     else st.textContent = humans() > 1 ? T.turnOf + ' ' + cur.name : T.yourTurn;
     $('#bag-count').textContent = g.bag.length;
+    $('.bag').classList.toggle('low', g.bag.length <= 7);
     $('#last-text').textContent = S.lastAction || '';
     updateDefs();
     // boutons
@@ -615,9 +616,11 @@
   $('#act-pass').onclick = function () {
     if (!myTurn()) return;
     S.pending = [];
+    var best = coachBest();
     S.g.pass();
     S.lastAction = describe(S.g.history[S.g.history.length - 1]); S.lastCells = [];
     afterAction();
+    showCoach(best, 0);
   };
   $('#act-exchange').onclick = function () {
     if (!myTurn()) return;
@@ -647,6 +650,62 @@
       row.appendChild(c); row.appendChild(ok); s.appendChild(row);
     });
   };
+  /* ---------- Lettres restantes (sac + chevalets des adversaires) ---------- */
+  function openRemaining() {
+    if (!S || !S.g) return;
+    var g = S.g, v = viewer(), cnt = {}, total = 0;
+    function add(l) { var k = l < 0 ? '?' : letterOf(l); cnt[k] = (cnt[k] || 0) + 1; total++; }
+    g.bag.forEach(function (x) { add(typeof x === 'object' ? x.l : x); });
+    g.players.forEach(function (p, i) { if (i !== v) p.rack.forEach(add); });
+    sheet(function (s) {
+      s.appendChild(el('h3', '', T.remTitle));
+      s.appendChild(el('p', '', T.remText.replace('{b}', g.bag.length).replace('{t}', total)));
+      var grid = el('div', 'rem-grid');
+      Object.keys(cnt).sort(function (a, b) { return a === '?' ? 1 : b === '?' ? -1 : a.localeCompare(b); }).forEach(function (k) {
+        var c = el('div', 'rem'); c.appendChild(el('b', '', k === '?' ? '★' : k)); c.appendChild(el('span', '', '×' + cnt[k]));
+        grid.appendChild(c);
+      });
+      s.appendChild(grid);
+      var row = el('div', 'row'), c = el('button', 'primary', T.close); c.onclick = closeSheet; row.appendChild(c); s.appendChild(row);
+    });
+  }
+  $('.bag').onclick = openRemaining;
+
+  /* ---------- Conseil : le meilleur coup qu'on aurait pu jouer ---------- */
+  function coachBest() {
+    // seulement quand un seul joueur regarde l'écran (solo, défi, ou son propre téléphone au salon)
+    if (!settings.coach || humans() !== 1) return null;
+    var g = S.g, nd = nodefMap(g.lang);
+    var ms = E.genMoves(g, g.players[g.current].rack).filter(function (m) {
+      return !m.words.some(function (w) { return nd[w.word]; });
+    });
+    if (!ms.length) return null;
+    ms.sort(function (a, b) { return b.score - a.score; });
+    return ms[0];
+  }
+  var coachTimer = null;
+  function clearCoach() {
+    clearTimeout(coachTimer);
+    document.querySelectorAll('.ghost').forEach(function (n) { n.parentNode.removeChild(n); });
+    var c = $('#coach'); if (c) c.classList.add('hidden');
+  }
+  function showCoach(best, got) {
+    if (!best || best.score < got + 3) return;
+    clearCoach();
+    best.placements.forEach(function (p) {
+      var gtile = el('div', 'ghost', letterOf(p.l));
+      if (p.b) gtile.classList.add('blank');
+      cells[p.r * E.SIZE + p.c].appendChild(gtile);
+    });
+    var c = $('#coach');
+    if (!c) { c = el('div', 'coach hidden'); c.id = 'coach'; document.body.appendChild(c); }
+    var w = best.words.map(function (x) { return x.word.toLowerCase(); }).join(', ');
+    c.textContent = (got > 0 ? T.coachText : T.coachPass).replace('{w}', w).replace('{s}', best.score).replace('{p}', got);
+    c.classList.remove('hidden');
+    S.coachUntil = Date.now() + 5000;
+    coachTimer = setTimeout(clearCoach, 5000);
+  }
+
   $('#act-play').onclick = function () {
     if (!myTurn() || !S.pending.length) return;
     if (S.pending.some(function (p) { return p.l < 0; })) return;
@@ -659,6 +718,7 @@
     doPlay(pl);
   };
   function doPlay(pl) {
+    var best = coachBest();
     var res = S.g.play(pl);
     if (!res.ok) {
       var msg = T.errors[res.error] || res.error;
@@ -670,6 +730,7 @@
     if (res.bonus) toast('Mondomo ! +' + res.bonus);
     S.pending = [];
     afterAction();
+    showCoach(best, res.score);
   }
 
   /* ---------- Fin de partie ---------- */
@@ -758,6 +819,11 @@
       b2.style.padding = '8px 16px'; b2.style.borderRadius = '10px';
       b2.onclick = function () { settings.aiDefs = !settings.aiDefs; saveSettings(); openSettings(); };
       tg2.appendChild(b2); s.appendChild(tg2);
+      var tg5 = el('div', 'toggle'); tg5.appendChild(el('span', '', T.coachSet));
+      var b5 = el('button', settings.coach ? 'primary' : '', settings.coach ? T.on : T.off);
+      b5.style.padding = '8px 16px'; b5.style.borderRadius = '10px';
+      b5.onclick = function () { settings.coach = !settings.coach; saveSettings(); openSettings(); };
+      tg5.appendChild(b5); s.appendChild(tg5);
       var f3 = el('label', 'field'); f3.appendChild(el('span', '', T.rareWords));
       var sel3 = el('select'); sel3.innerHTML = '<option value="accept"></option><option value="vote"></option>';
       sel3.options[0].textContent = T.rareAccept; sel3.options[1].textContent = T.rareVote;
