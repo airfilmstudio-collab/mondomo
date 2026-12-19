@@ -14,7 +14,10 @@ body { overscroll-behavior: none; touch-action: manipulation; -webkit-user-selec
 #app { max-width: 680px; margin: 0 auto; min-height: 100%; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .hidden { display: none !important; }
-.screen { display: none; min-height: 100vh; flex-direction: column; }
+.screen { display: none; min-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); flex-direction: column; }
+@supports (height: 100dvh) { .screen { min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
+/* pendant la partie, la page ne défile jamais (sinon la barre des scores passe sous l'heure) */
+
 .screen.active { display: flex; }
 
 /* Accueil */

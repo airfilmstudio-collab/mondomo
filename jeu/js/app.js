@@ -51,6 +51,7 @@
   /* ---------- Écrans ---------- */
   function show(id) {
     document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('active', s.id === id); });
+    document.documentElement.classList.toggle('in-game', id === 'game');
     window.scrollTo(0, 0);
   }
   var toastTimer;
@@ -193,7 +194,13 @@
     clearTimeout(S.aiTimer);
     if (g.over) { stopClock(); render(); save(); return showEnd(); }
     var cur = g.players[g.current];
-    if (S.salon && !mineNow()) { if (S.handTurn !== g.turn || S.handOwner !== viewer()) resetHand(); render(); return; }
+    if (S.salon && !mineNow()) {
+      if (S.handTurn !== g.turn || S.handOwner !== viewer()) resetHand();
+      render();
+      // sans télé, c'est le téléphone qui a créé le salon qui joue pour l'ordinateur
+      if (cur.type === 'ai' && S.salon.host) S.aiTimer = setTimeout(function () { aiPlay(g, cur); }, 900);
+      return;
+    }
     if (cur.type === 'human' && humans() > 1 && !S.revealed) {
       resetHand(); render(); stopClock();
       return sheet(function (s) {
@@ -247,7 +254,7 @@
     if (!h) return '';
     var name = S.g.players[h.player].name;
     if (h.type === 'play') return name + ' ' + T.played + ' ' + h.words.join(', ') + ' (+' + h.score + ')';
-    if (h.type === 'exchange') return name + ' ' + T.exchanged + ' ' + h.count + ' ' + T.letters;
+    if (h.type === 'exchange') return name + ' ' + T.exchanged + ' ' + h.count + ' ' + (h.count > 1 ? T.letters : T.letter);
     if (h.type === 'pass') return name + ' ' + T.passed;
     if (h.type === 'timeout') return name + ' — ' + T.timeUp;
     return '';
@@ -865,6 +872,16 @@
       f2.appendChild(names); s.appendChild(f2);
       s.appendChild(el('p', 'src', T.salonHelp));
       var row = el('div', 'row'), c = el('button', '', T.cancel), ok = el('button', 'primary', T.salonJoin);
+      var mk = el('button', 'ghost wide', T.salonCreate);
+      mk.onclick = function () {
+        var list = names.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 4);
+        if (!list.length) list = [T.player];
+        try { localStorage.setItem('mondomo.salon.names', list.join(', ')); } catch (e) {}
+        mk.disabled = true;
+        SA.create(settings.dictLang || 'fr').then(function (cd) { return SA.join(cd, list).then(function () { salonLobby(cd); }); },
+          function () { mk.disabled = false; toast(T.salonNet, 3500); });
+      };
+      s.appendChild(mk);
       c.onclick = closeSheet;
       ok.onclick = function () {
         var cd = code.value.trim().toUpperCase(), list = names.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 4);
@@ -885,7 +902,9 @@
     var me = SA.devId(), box;
     if (salonListen) salonListen.close();
     sheet(function (s) {
-      s.appendChild(el('h3', '', T.salon + ' ' + code));
+      s.appendChild(el('h3', '', T.salon));
+      var big = el('p', '', T.salonCodeIs + ' '); var b = el('b', '', code); b.style.fontSize = '1.8em'; b.style.letterSpacing = '.15em'; b.style.color = 'var(--accent)';
+      big.appendChild(b); s.appendChild(big);
       box = el('div'); s.appendChild(box);
       var row = el('div', 'row'), q = el('button', '', T.quit);
       q.onclick = function () { if (salonListen) salonListen.close(); salonListen = null; closeSheet(); };
@@ -942,7 +961,7 @@
       var g = E.Game.restore(room.state.g);
       closeSheet();
       S = { g: g, meta: { mode: 'salon' }, hand: [], order: [], pending: [], selected: null, revealed: false, aiTimer: null, clock: null, handTurn: -1,
-            salon: { code: code, mine: mine, v: room.state.v } };
+            salon: { code: code, mine: mine, v: room.state.v, host: room.host === me } };
       S.lastCells = room.state.cells || []; S.lastAction = room.state.last || '';
       buildBoard(); show('game'); startTurn();
       if (!Object.keys(mine).length) toast(T.salonSpectator, 3500);
