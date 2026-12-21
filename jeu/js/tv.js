@@ -143,7 +143,8 @@
       document.title = 'Mondomo · ' + c;
       drawQR(SA.JOIN_URL + c);
       try { history.replaceState(null, '', location.pathname + '?code=' + c); } catch (e) {}
-      SA.listen(c, onRoom, function (e) { if (e === 'net') msg(T.salonNet, 2500); });
+      var netFails = 0;
+      SA.listen(c, function (r) { netFails = 0; onRoom(r); }, function (e) { if (e === 'net' && ++netFails >= 3) msg(T.salonNet, 2500); });
     }, function () { msg(T.salonNet, 10000); setTimeout(start, 5000); });
   }
   start();

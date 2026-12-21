@@ -16,21 +16,22 @@
   #tv-board .tile { font-size: 4.4vmin; border-radius: .6vmin; inset: .1vmin; }
   #tv-board .tile.last { box-shadow: 0 0 0 .45vmin var(--D), 0 .3vmin 0 var(--tile-edge); animation: pop .6s ease-out; }
   @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
-  #tv-side { display: flex; flex-direction: column; gap: 2.4vmin; min-width: 0; }
+  #tv-side { display: flex; flex-direction: column; gap: 2vmin; min-width: 0; max-height: 94vmin; overflow: hidden; }
+  body { cursor: none; }
   .tv-logo { font-weight: 900; font-size: 5vmin; letter-spacing: .08em; }
   .tv-logo span { color: var(--accent); }
   .tv-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1.6vmin; padding: 2.2vmin 2.6vmin; }
   .tv-panel h2 { margin: 0 0 1.2vmin; font-size: 2.6vmin; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
-  .tv-code { font-size: 13vmin; font-weight: 900; letter-spacing: .18em; color: var(--accent); line-height: 1; }
+  .tv-code { font-size: 10vmin; font-weight: 900; letter-spacing: .18em; color: var(--accent); line-height: 1; }
   .tv-big { font-size: 3.4vmin; line-height: 1.35; }
   .tv-small { font-size: 2.3vmin; color: var(--muted); line-height: 1.4; }
   .tv-scores { display: grid; gap: 1vmin; }
-  .tv-score { display: flex; justify-content: space-between; align-items: center; font-size: 3.6vmin; padding: 1vmin 1.6vmin; border-radius: 1.2vmin; background: var(--panel2); }
+  .tv-score { display: flex; justify-content: space-between; align-items: center; font-size: 3.2vmin; padding: .7vmin 1.6vmin; border-radius: 1.2vmin; background: var(--panel2); }
   .tv-score.cur { background: var(--accent); color: #062b27; font-weight: 800; }
   .tv-score b { font-size: 1.15em; }
-  #tv-qr { background: #fff; padding: 1.2vmin; border-radius: 1.2vmin; width: 24vmin; height: 24vmin; }
+  #tv-qr { background: #fff; padding: 1vmin; border-radius: 1.2vmin; width: 20vmin; height: 20vmin; }
   #tv-qr svg, #tv-qr img { width: 100%; height: 100%; display: block; }
-  .tv-row { display: flex; gap: 3vmin; align-items: center; }
+  .tv-row { display: flex; gap: 3vmin; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .tv-word { font-size: 4.6vmin; font-weight: 800; color: var(--D); }
   .tv-def { font-size: 2.9vmin; line-height: 1.4; margin-top: .8vmin; max-height: 26vmin; overflow: hidden; }
   .tv-def i { color: var(--muted); }

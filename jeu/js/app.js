@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var E = window.MondomoEngine, I18N = window.MONDOMO_I18N;
-  var VERSION = '1.2.1 (test)';
+  var VERSION = '1.3.0 (test)';
   var D = window.MondomoDefs;
   var PREMIUM = true; // version de test : tous les niveaux ouverts
   var SAVE_KEY = 'mondomo.save', SET_KEY = 'mondomo.settings', DAILY_KEY = 'mondomo.daily.';
