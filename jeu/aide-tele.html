@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mondomo · Afficher le plateau sur la télé</title>
+<meta name="description" content="Fire TV, Google Cast / Chromecast, AirPlay, navigateur de la télé ou câble HDMI : afficher le plateau de Mondomo sur la télé, chacun jouant depuis son téléphone.">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  html, body { height: auto; min-height: 100%; }
+  body { overflow: auto; }
+  .page { max-width: 720px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom)); }
+  .top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .brand { font-weight: 800; letter-spacing: .12em; font-size: 1.4em; }
+  .brand span { color: var(--accent); }
+  .langs { margin-left: auto; display: flex; gap: 6px; }
+  .langs a { color: var(--muted); text-decoration: none; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); font-size: .85em; }
+  .langs a.on { color: var(--text); border-color: var(--accent); }
+  .play { display: block; text-align: center; margin-top: 18px; padding: 14px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><div class="brand">MON<span>D</span>OMO</div><div class="langs" id="langs"></div></div>
+  <div id="help"></div>
+  <a class="play" id="play" href="./"></a>
+</div>
+<script src="js/tvhelp.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search).get('lang');
+  var nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  var l = MondomoTvHelp.lang(q || nav);
+  var PLAY = { fr: 'Jouer à Mondomo dans le navigateur', en: 'Play Mondomo in your browser', es: 'Jugar a Mondomo en el navegador' };
+  document.documentElement.lang = l;
+  document.title = 'Mondomo · ' + MondomoTvHelp.texts[l].title;
+  ['fr', 'en', 'es'].forEach(function (k) {
+    var a = document.createElement('a'); a.href = '?lang=' + k; a.textContent = k.toUpperCase(); if (k === l) a.className = 'on';
+    document.getElementById('langs').appendChild(a);
+  });
+  MondomoTvHelp.render(document.getElementById('help'), l, { open: -1 });
+  document.getElementById('play').textContent = PLAY[l];
+})();
+</script>
+</body>
+</html>

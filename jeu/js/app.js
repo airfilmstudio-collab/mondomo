@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   var E = window.MondomoEngine, I18N = window.MONDOMO_I18N;
-  var VERSION = '1.3.0 (test)';
+  var VERSION = '1.3.1';
   var D = window.MondomoDefs;
-  var PREMIUM = true; // version de test : tous les niveaux ouverts
+  var PREMIUM = true; // 1.3.1 : les 8 niveaux sont offerts tant que l'achat Premium n'existe pas
   var SAVE_KEY = 'mondomo.save', SET_KEY = 'mondomo.settings', DAILY_KEY = 'mondomo.daily.';
   var DAILY_TURNS = 10;
   var $ = function (s) { return document.querySelector(s); };
@@ -24,7 +24,7 @@
     document.documentElement.lang = settings.ui;
     document.body.classList.toggle('big-text', !!settings.big);
     document.querySelectorAll('[data-t]').forEach(function (n) { var v = T[n.getAttribute('data-t')]; if (typeof v === 'string') n.textContent = v; });
-    $('#build-tag').textContent = 'Mondomo ' + VERSION + (PREMIUM ? ' · ' + T.testBuild : '');
+    $('#build-tag').textContent = 'Mondomo ' + VERSION;
     refreshResume();
   }
 
@@ -575,6 +575,7 @@
   function endDrag(ev) {
     if (!drag || ev.pointerId !== drag.pid) return;
     var d = drag; drag = null;
+    try { if (d.src.hasPointerCapture && d.src.hasPointerCapture(ev.pointerId)) d.src.releasePointerCapture(ev.pointerId); } catch (e) {}
     if (lastDrop) { lastDrop.classList.remove('drop'); lastDrop = null; }
     if (d.ghost) d.ghost.remove();
     d.src.style.opacity = '';
@@ -686,14 +687,14 @@
   var coachTimer = null;
   function clearCoach() {
     clearTimeout(coachTimer);
-    document.querySelectorAll('.ghost').forEach(function (n) { n.parentNode.removeChild(n); });
+    document.querySelectorAll('.coach-ghost').forEach(function (n) { n.parentNode.removeChild(n); });
     var c = $('#coach'); if (c) c.classList.add('hidden');
   }
   function showCoach(best, got) {
     if (!best || best.score < got + 3) return;
     clearCoach();
     best.placements.forEach(function (p) {
-      var gtile = el('div', 'ghost', letterOf(p.l));
+      var gtile = el('div', 'coach-ghost', letterOf(p.l));
       if (p.b) gtile.classList.add('blank');
       cells[p.r * E.SIZE + p.c].appendChild(gtile);
     });
@@ -928,6 +929,11 @@
     sheet(function (s) {
       s.appendChild(el('h3', '', T.salon));
       s.appendChild(el('p', '', T.salonIntro.replace('{url}', SA.TV_URL.replace('https://', ''))));
+      if (window.MondomoTvHelp) {
+        var hb = el('button', 'ghost wide', T.tvHelpBtn); hb.style.margin = '4px 0 14px';
+        hb.onclick = function () { openTvHelp(function () { openSalon(code.value); }); };
+        s.appendChild(hb);
+      }
       var f = el('label', 'field'); f.appendChild(el('span', '', T.salonCode));
       var code = el('input'); code.maxLength = 4; code.autocapitalize = 'characters'; code.style.textTransform = 'uppercase';
       code.style.letterSpacing = '.3em'; code.style.fontSize = '1.4em'; code.value = prefill || '';
@@ -961,6 +967,14 @@
         });
       };
       row.appendChild(c); row.appendChild(ok); s.appendChild(row);
+    });
+  }
+  function openTvHelp(back) {
+    sheet(function (s) {
+      MondomoTvHelp.render(s, settings.ui, { notify: function (m) { toast(m); } });
+      var row = el('div', 'row'), b = el('button', 'primary', back ? T.back : T.close);
+      b.onclick = function () { if (back) back(); else closeSheet(); };
+      row.appendChild(b); s.appendChild(row);
     });
   }
   var salonListen = null;
