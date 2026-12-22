@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var E = window.MondomoEngine, I18N = window.MONDOMO_I18N;
-  var VERSION = '1.3.1';
+  var VERSION = '1.3.2';
   var D = window.MondomoDefs;
   var PREMIUM = true; // 1.3.1 : les 8 niveaux sont offerts tant que l'achat Premium n'existe pas
   var SAVE_KEY = 'mondomo.save', SET_KEY = 'mondomo.settings', DAILY_KEY = 'mondomo.daily.';
@@ -929,6 +929,7 @@
     sheet(function (s) {
       s.appendChild(el('h3', '', T.salon));
       s.appendChild(el('p', '', T.salonIntro.replace('{url}', SA.TV_URL.replace('https://', ''))));
+      if (window.MondomoTvHelp) s.appendChild(MondomoTvHelp.addrBox(settings.ui, { notify: function (m) { toast(m); } }));
       if (window.MondomoTvHelp) {
         var hb = el('button', 'ghost wide', T.tvHelpBtn); hb.style.margin = '4px 0 14px';
         hb.onclick = function () { openTvHelp(function () { openSalon(code.value); }); };

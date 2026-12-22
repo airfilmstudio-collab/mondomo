@@ -8,7 +8,7 @@
     fr: {
       title: 'Afficher Mondomo sur la télé',
       intro: 'Le plateau s’affiche en grand sur la télé, et chacun pose ses lettres depuis son téléphone. Il suffit qu’un appareil montre la page télé de Mondomo sur l’écran. Choisissez votre cas :',
-      addr: 'Adresse de la page télé :', copy: 'Copier l’adresse', copied: 'Adresse copiée', share: 'Partager cette aide',
+      addr: 'Adresse de la page télé :', copy: 'Copier l’adresse', copied: 'Adresse copiée', send: 'Envoyer', share: 'Partager cette aide',
       then: 'Ensuite : un code de 4 lettres et un QR code s’affichent sur la télé. Sur chaque téléphone : Mondomo → Salon (télé) → tapez le code, ou scannez le QR code avec l’appareil photo.',
       sections: [
         { ic: '🔥', t: 'Fire TV (Amazon)', s: [
@@ -46,7 +46,7 @@
     en: {
       title: 'Show Mondomo on your TV',
       intro: 'The board is shown big on the TV, and everyone places their letters from their own phone. You just need one device showing Mondomo’s TV page on the screen. Pick your setup:',
-      addr: 'TV page address:', copy: 'Copy address', copied: 'Address copied', share: 'Share this help',
+      addr: 'TV page address:', copy: 'Copy address', copied: 'Address copied', send: 'Send', share: 'Share this help',
       then: 'Then a 4-letter code and a QR code appear on the TV. On each phone: Mondomo → Living room (TV) → type the code, or scan the QR code with the camera.',
       sections: [
         { ic: '🔥', t: 'Fire TV (Amazon)', s: [
@@ -84,7 +84,7 @@
     es: {
       title: 'Ver Mondomo en la tele',
       intro: 'El tablero se ve en grande en la tele y cada uno coloca sus letras desde su móvil. Solo hace falta que un aparato muestre la página tele de Mondomo en la pantalla. Elige tu caso:',
-      addr: 'Dirección de la página tele:', copy: 'Copiar la dirección', copied: 'Dirección copiada', share: 'Compartir esta ayuda',
+      addr: 'Dirección de la página tele:', copy: 'Copiar la dirección', copied: 'Dirección copiada', send: 'Enviar', share: 'Compartir esta ayuda',
       then: 'Después aparecen en la tele un código de 4 letras y un código QR. En cada móvil: Mondomo → Salón (tele) → escribe el código o escanea el QR con la cámara.',
       sections: [
         { ic: '🔥', t: 'Fire TV (Amazon)', s: [
@@ -122,9 +122,10 @@
   };
 
   var CSS = '.tvh h3{margin:.2em 0 .4em}.tvh p{margin:.5em 0;line-height:1.45}' +
-    '.tvh .tvh-addr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(25,194,176,.12);border:1px solid rgba(25,194,176,.45);border-radius:12px;padding:10px 12px;margin:10px 0}' +
-    '.tvh .tvh-addr b{font-family:ui-monospace,Menlo,monospace;word-break:break-all;color:var(--accent,#19c2b0);font-size:1.02em}' +
-    '.tvh .tvh-addr button{margin-left:auto}' +
+    '.tvh-addr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(25,194,176,.12);border:1px solid rgba(25,194,176,.45);border-radius:12px;padding:10px 12px;margin:10px 0}' +
+    '.tvh-addr b{font-family:ui-monospace,Menlo,monospace;word-break:break-all;color:var(--accent,#19c2b0);font-size:1.02em;-webkit-user-select:text;user-select:text;cursor:text}' +
+    '.tvh-addr .tvh-btns{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}' +
+    
     '.tvh details{background:var(--panel2,#1e3350);border-radius:12px;margin:8px 0;padding:2px 12px}' +
     '.tvh summary{cursor:pointer;padding:10px 0;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}' +
     '.tvh summary::-webkit-details-marker{display:none}.tvh summary:after{content:"›";margin-left:auto;transition:transform .2s;opacity:.7}' +
@@ -139,18 +140,36 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fb); else fb();
   }
 
+  function css() { if (!document.getElementById('tvh-css')) { var st = mk('style'); st.id = 'tvh-css'; st.textContent = CSS; document.head.appendChild(st); } }
+  function selectAll(node) { try { var r = document.createRange(); r.selectNodeContents(node); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) {} }
+  /* Encadré avec l'adresse de la page télé : sélectionnable, bouton Copier, bouton Partager (envoyer l'adresse à la télé ou à soi-même). */
+  function addrBox(l, opts) {
+    opts = opts || {}; css();
+    var T = C[lang(l)], full = 'https://' + TV;
+    var a = mk('div', 'tvh-addr'); a.appendChild(mk('span', '', T.addr));
+    var b = mk('b', '', TV); b.onclick = function () { selectAll(b); }; a.appendChild(b);
+    var btns = mk('div', 'tvh-btns');
+    var cp = mk('button', 'ghost', '📋 ' + T.copy);
+    cp.onclick = function () { selectAll(b); copyText(full, function () { cp.textContent = '✓ ' + T.copied; if (opts.notify) opts.notify(T.copied); setTimeout(function () { cp.textContent = '📋 ' + T.copy; }, 2500); }); };
+    btns.appendChild(cp);
+    if (navigator.share) {
+      var sh = mk('button', 'ghost', '↗ ' + T.send);
+      sh.onclick = function () { navigator.share({ title: 'Mondomo', text: T.title, url: full }).catch(function () {}); };
+      btns.appendChild(sh);
+    }
+    a.appendChild(btns);
+    return a;
+  }
+
   /* render(container, uiLang, {open: index de la section ouverte, notify: fonction(message)}) */
   function render(box, l, opts) {
     opts = opts || {};
-    if (!document.getElementById('tvh-css')) { var st = mk('style'); st.id = 'tvh-css'; st.textContent = CSS; document.head.appendChild(st); }
+    css();
     var T = C[lang(l)];
     var root = mk('div', 'tvh');
     if (!opts.noTitle) root.appendChild(mk('h3', '', T.title));
     root.appendChild(mk('p', '', T.intro));
-    var a = mk('div', 'tvh-addr'); a.appendChild(mk('span', '', T.addr)); a.appendChild(mk('b', '', TV));
-    var cp = mk('button', 'ghost', T.copy);
-    cp.onclick = function () { copyText('https://' + TV, function () { cp.textContent = '✓ ' + T.copied; if (opts.notify) opts.notify(T.copied); }); };
-    a.appendChild(cp); root.appendChild(a);
+    root.appendChild(addrBox(l, opts));
     T.sections.forEach(function (sec, i) {
       var d = mk('details'); if (opts.open === i) d.open = true;
       var sm = mk('summary'); sm.appendChild(mk('span', '', sec.ic)); sm.appendChild(mk('span', '', sec.t)); d.appendChild(sm);
@@ -174,5 +193,5 @@
     return root;
   }
 
-  window.MondomoTvHelp = { render: render, texts: C, TV: TV, HELP: HELP, lang: lang };
+  window.MondomoTvHelp = { render: render, addrBox: addrBox, texts: C, TV: TV, HELP: HELP, lang: lang };
 })();
