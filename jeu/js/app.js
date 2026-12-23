@@ -2,9 +2,10 @@
 (function () {
   'use strict';
   var E = window.MondomoEngine, I18N = window.MONDOMO_I18N;
-  var VERSION = '1.3.2';
+  var VERSION = '1.4.0';
   var D = window.MondomoDefs;
-  var PREMIUM = true; // 1.3.1 : les 8 niveaux sont offerts tant que l'achat Premium n'existe pas
+  function hasPremium() { return !!(window.MondomoPremium && window.MondomoPremium.has()); }
+  function lockedLevel(i) { return !hasPremium() && +i > 3; }
   var SAVE_KEY = 'mondomo.save', SET_KEY = 'mondomo.settings', DAILY_KEY = 'mondomo.daily.';
   var DAILY_TURNS = 10;
   var $ = function (s) { return document.querySelector(s); };
@@ -74,8 +75,8 @@
   function levelOptions(sel) {
     var html = '<option value="human">' + T.human + '</option>';
     for (var i = 1; i <= 8; i++) {
-      var locked = !PREMIUM && i > 3;
-      html += '<option value="' + i + '"' + (locked ? ' disabled' : '') + (String(sel) === String(i) ? ' selected' : '') + '>' +
+      var locked = lockedLevel(i);
+      html += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' +
         T.computer + ' · ' + T.level + ' ' + i + ' — ' + T.levels[i - 1] + (locked ? ' 🔒' : '') + '</option>';
     }
     return html;
@@ -84,7 +85,7 @@
     setup.mode = mode;
     $('#setup-title').textContent = T.setupTitle[mode];
     $('#dict-lang').value = setup.dict || settings.ui;
-    if (mode === 'solo' || mode === 'blitz') setup.players = [{ name: T.you, type: 'human' }, { name: T.computer, type: 'ai', level: mode === 'blitz' ? 4 : 3 }];
+    if (mode === 'solo' || mode === 'blitz') setup.players = [{ name: T.you, type: 'human' }, { name: T.computer, type: 'ai', level: mode === 'blitz' && hasPremium() ? 4 : 3 }];
     else if (mode === 'family') setup.players = [{ name: T.player + ' 1', type: 'human' }, { name: T.player + ' 2', type: 'human' }];
     else setup.players = [{ name: T.you, type: 'human' }];
     $('#players-block').classList.toggle('hidden', mode === 'daily');
@@ -105,7 +106,12 @@
       if (fixedHuman) sel.disabled = true;
       sel.onchange = function () {
         if (sel.value === 'human') { p.type = 'human'; }
-        else { p.type = 'ai'; p.level = +sel.value; if (/^(Joueur|Player|Jugador)/.test(p.name)) p.name = T.computer + ' ' + (i + 1); }
+        else {
+          if (lockedLevel(sel.value)) { var want = +sel.value; sel.value = p.type === 'human' ? 'human' : String(Math.min(p.level || 3, 3));
+            if (window.MondomoPremium) MondomoPremium.open(function (ok) { if (ok) { p.type = 'ai'; p.level = want; } renderPlayers(); });
+            return; }
+          p.type = 'ai'; p.level = +sel.value; if (/^(Joueur|Player|Jugador)/.test(p.name)) p.name = T.computer + ' ' + (i + 1);
+        }
         renderPlayers();
       };
       row.appendChild(inp); row.appendChild(sel);
@@ -805,6 +811,13 @@
   function openSettings() {
     sheet(function (s) {
       s.appendChild(el('h3', '', T.settingsTitle));
+      if (window.MondomoPremium) {
+        var pr = el('div', 'toggle'); pr.appendChild(el('span', '', '★ ' + MondomoPremium.label('settings')));
+        var pb = el('button', hasPremium() ? '' : 'primary', hasPremium() ? MondomoPremium.label('active') : '★');
+        pb.style.padding = '8px 16px'; pb.style.borderRadius = '10px';
+        if (hasPremium()) pb.disabled = true; else pb.onclick = function () { MondomoPremium.open(function () { openSettings(); }); };
+        pr.appendChild(pb); s.appendChild(pr);
+      }
       var f = el('label', 'field'); f.appendChild(el('span', '', T.uiLang));
       var sel = el('select'); sel.innerHTML = '<option value="fr">Français</option><option value="en">English</option><option value="es">Español</option>';
       sel.value = settings.ui;
@@ -1015,7 +1028,10 @@
         var ai = el('select'); ai.innerHTML = '<option value="0">0</option><option value="1">1</option><option value="2">2</option>';
         ai.value = String((room.cfg && room.cfg.ai) || 0);
         var lv = el('select'); lv.innerHTML = levelOptions((room.cfg && room.cfg.level) || 3).replace(/<option value="human">[^<]*<\/option>/, '');
-        var saveCfg = function () { SA.put(code, 'cfg', { ai: +ai.value, level: +lv.value }); };
+        var saveCfg = function () {
+          if (lockedLevel(lv.value)) { var want = lv.value; lv.value = '3';
+            if (window.MondomoPremium) MondomoPremium.open(function (ok) { if (ok) { lv.innerHTML = levelOptions(want).replace(/<option value="human">[^<]*<\/option>/, ''); lv.value = want; SA.put(code, 'cfg', { ai: +ai.value, level: +want }); } }); }
+          SA.put(code, 'cfg', { ai: +ai.value, level: +lv.value }); };
         ai.onchange = saveCfg; lv.onchange = saveCfg;
         f2.appendChild(ai); f2.appendChild(lv); box.appendChild(f2);
         var go = el('button', 'primary wide', T.start);
@@ -1075,6 +1091,12 @@
   // version web : jeu hors connexion
   try {
     var native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+    window.MondomoToast = toast;
+    window.MondomoPremiumLang = function () { return settings.ui; };
+    if (window.MondomoPremium) {
+      MondomoPremium.onChange(function () { if ($('#setup').classList.contains('active')) renderPlayers(); });
+      MondomoPremium.init();
+    }
     if (!native && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js');
   } catch (e) {}
   applyTexts();
