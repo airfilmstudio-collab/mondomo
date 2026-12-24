@@ -34,7 +34,7 @@ window.MONDOMO_I18N = {
     defsTitle: 'Définitions', defLoading: 'Recherche de la définition…', defNone: 'Aucune définition trouvée. Le mot figure bien dans le dictionnaire du jeu.', defOffline: 'Définition disponible avec une connexion Internet.', defSource: 'Source', defMore: 'Toutes les définitions', defOpen: 'Voir la page complète', aiDefs: 'L’ordinateur ne joue que des mots ayant une définition', defsCredit: 'Définitions : Wiktionnaire et Wiktionary (Wikimedia), licence CC BY-SA 4.0.', lemmaOf: 'Forme de', lemmaMeans: 'Sens de',
     settingsTitle: 'Réglages', uiLang: 'Langue de l’interface', bigText: 'Gros caractères', on: 'Oui', off: 'Non',
     close: 'Fermer', timeUp: 'Temps écoulé !', penalty: 'lettres restantes', endBonus: 'bonus de fin',
-    premiumLock: 'Niveau réservé à Mondomo Premium', testBuild: 'Version de test',
+    premiumLock: 'Niveau réservé à Mondomo Premium', lvShort: 'Niv.', nextLevel: 'Niveau suivant : {n} — {name}', premiumHint: '★ Niveaux 4 à 8 avec Mondomo Premium', premiumHome: '★ Premium', testBuild: 'Version de test',
     rulesText: [
       'Formez des mots sur le plateau, comme des mots croisés. Chaque joueur a 8 lettres.',
       'Le premier mot passe par l’étoile centrale. Ensuite, chaque mot touche une lettre déjà posée.',
@@ -80,7 +80,7 @@ window.MONDOMO_I18N = {
     defsTitle: 'Definitions', defLoading: 'Looking up the definition…', defNone: 'No definition found. The word is in the game dictionary.', defOffline: 'Definition available with an Internet connection.', defSource: 'Source', defMore: 'All definitions', defOpen: 'Open the full page', aiDefs: 'The computer only plays words that have a definition', defsCredit: 'Definitions: Wiktionary (Wikimedia), CC BY-SA 4.0 licence.', lemmaOf: 'Form of', lemmaMeans: 'Meaning of',
     settingsTitle: 'Settings', uiLang: 'Interface language', bigText: 'Large text', on: 'On', off: 'Off',
     close: 'Close', timeUp: 'Time is up!', penalty: 'tiles left', endBonus: 'end bonus',
-    premiumLock: 'Level reserved for Mondomo Premium', testBuild: 'Test version',
+    premiumLock: 'Level reserved for Mondomo Premium', lvShort: 'Lv.', nextLevel: 'Next level: {n} — {name}', premiumHint: '★ Levels 4 to 8 with Mondomo Premium', premiumHome: '★ Premium', testBuild: 'Test version',
     rulesText: [
       'Make words on the board, crossword style. Each player has 8 tiles.',
       'The first word crosses the centre star. After that, every word touches a tile already on the board.',
@@ -126,7 +126,7 @@ window.MONDOMO_I18N = {
     defsTitle: 'Definiciones', defLoading: 'Buscando la definición…', defNone: 'No se encontró definición. La palabra está en el diccionario del juego.', defOffline: 'Definición disponible con conexión a Internet.', defSource: 'Fuente', defMore: 'Todas las definiciones', defOpen: 'Ver la página completa', aiDefs: 'El ordenador solo juega palabras con definición', defsCredit: 'Definiciones: Wikcionario y Wiktionary (Wikimedia), licencia CC BY-SA 4.0.', lemmaOf: 'Forma de', lemmaMeans: 'Significado de',
     settingsTitle: 'Ajustes', uiLang: 'Idioma de la interfaz', bigText: 'Letra grande', on: 'Sí', off: 'No',
     close: 'Cerrar', timeUp: '¡Se acabó el tiempo!', penalty: 'fichas restantes', endBonus: 'bonificación final',
-    premiumLock: 'Nivel reservado a Mondomo Premium', testBuild: 'Versión de prueba',
+    premiumLock: 'Nivel reservado a Mondomo Premium', lvShort: 'Niv.', nextLevel: 'Nivel siguiente: {n} — {name}', premiumHint: '★ Niveles 4 a 8 con Mondomo Premium', premiumHome: '★ Premium', testBuild: 'Versión de prueba',
     rulesText: [
       'Forma palabras en el tablero, como un crucigrama. Cada jugador tiene 8 fichas.',
       'La primera palabra pasa por la estrella central. Después, cada palabra toca una ficha ya colocada.',

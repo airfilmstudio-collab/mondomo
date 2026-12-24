@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var E = window.MondomoEngine, I18N = window.MONDOMO_I18N;
-  var VERSION = '1.4.0';
+  var VERSION = '1.4.2';
   var D = window.MondomoDefs;
   function hasPremium() { return !!(window.MondomoPremium && window.MondomoPremium.has()); }
   function lockedLevel(i) { return !hasPremium() && +i > 3; }
@@ -77,7 +77,7 @@
     for (var i = 1; i <= 8; i++) {
       var locked = lockedLevel(i);
       html += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' +
-        T.computer + ' · ' + T.level + ' ' + i + ' — ' + T.levels[i - 1] + (locked ? ' 🔒' : '') + '</option>';
+        (locked ? '🔒 ' : '') + T.lvShort + ' ' + i + ' — ' + T.levels[i - 1] + '</option>';
     }
     return html;
   }
@@ -96,6 +96,12 @@
   function renderPlayers() {
     var box = $('#players');
     box.innerHTML = '';
+    var hint = $('#premium-hint');
+    if (hint) {
+      var showH = window.MondomoPremium && !hasPremium() && setup.mode !== 'daily';
+      hint.classList.toggle('hidden', !showH); hint.textContent = T.premiumHint;
+      hint.onclick = function () { MondomoPremium.open(function () { renderPlayers(); }); };
+    }
     setup.players.forEach(function (p, i) {
       var row = el('div', 'player-row');
       var inp = el('input'); inp.type = 'text'; inp.value = p.name; inp.maxLength = 14;
@@ -484,6 +490,7 @@
     g.players.forEach(function (p, i) {
       var d = el('div', 'sc' + (i === g.current && !g.over ? ' cur' : ''));
       d.appendChild(el('div', 'n', p.name));
+      if (p.type === 'ai') d.appendChild(el('div', 'lv', T.lvShort + ' ' + (p.level || 3) + ' · ' + T.levels[(p.level || 3) - 1]));
       d.appendChild(el('div', 's', String(p.score)));
       if (S.meta.mode === 'blitz') d.appendChild(el('div', 'clk', fmtTime(p.timeLeft || 0)));
       box.appendChild(d);
@@ -777,6 +784,23 @@
         });
         s.appendChild(ul);
       }
+      var ais = g.players.filter(function (p) { return p.type === 'ai'; }), rk = g.ranking();
+      var maxLv = ais.reduce(function (m, p) { return Math.max(m, p.level || 3); }, 0);
+      if (S.meta.mode !== 'daily' && ais.length && maxLv < 8 && g.players[rk[0].i].type === 'human') {
+        var nl = maxLv + 1, nb = el('button', 'primary wide', T.nextLevel.replace('{n}', nl).replace('{name}', T.levels[nl - 1]) + (lockedLevel(nl) ? ' 🔒' : ''));
+        nb.onclick = function () {
+          var mode = S.meta.mode;
+          var go = function () {
+            closeSheet();
+            setup.mode = mode; $('#setup-title').textContent = T.setupTitle[mode];
+            setup.players = g.players.map(function (p) { return p.type === 'ai' ? { name: p.name, type: 'ai', level: Math.min(8, (p.level || 3) + 1) } : { name: p.name, type: 'human' }; });
+            renderPlayers(); show('setup');
+          };
+          if (lockedLevel(nl) && window.MondomoPremium) MondomoPremium.open(function (ok) { if (ok) go(); });
+          else go();
+        };
+        s.appendChild(nb);
+      }
       var row = el('div', 'row'), home = el('button', '', T.home), again = el('button', 'primary', T.replay);
       home.onclick = function () { closeSheet(); show('home'); refreshResume(); };
       again.onclick = function () { closeSheet(); openSetup(S.meta.mode); };
@@ -889,6 +913,13 @@
   $('#btn-about').onclick = openAbout;
   $('#btn-rules').onclick = openRules;
   $('#btn-settings').onclick = openSettings;
+  function refreshPremiumHome() {
+    var b = $('#btn-premium'); if (!b) return;
+    b.textContent = T.premiumHome;
+    b.classList.toggle('hidden', !window.MondomoPremium || hasPremium());
+  }
+  if ($('#btn-premium')) $('#btn-premium').onclick = function () { if (window.MondomoPremium) MondomoPremium.open(function () { refreshPremiumHome(); }); };
+  refreshPremiumHome();
 
   /* ---------- Sauvegarde ---------- */
   function save() {
@@ -1094,7 +1125,7 @@
     window.MondomoToast = toast;
     window.MondomoPremiumLang = function () { return settings.ui; };
     if (window.MondomoPremium) {
-      MondomoPremium.onChange(function () { if ($('#setup').classList.contains('active')) renderPlayers(); });
+      MondomoPremium.onChange(function () { refreshPremiumHome(); if ($('#setup').classList.contains('active')) renderPlayers(); });
       MondomoPremium.init();
     }
     if (!native && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js');
